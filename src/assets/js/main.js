@@ -68,3 +68,22 @@
     });
   });
 })();
+
+// Visitor log: one small record per page view, sent only when the site has a
+// log address configured (meta tag added by build.py) and the visitor has not
+// asked not to be tracked. No cookies are used.
+(function () {
+  var meta = document.querySelector('meta[name="visit-log"]');
+  if (!meta || !meta.content || !navigator.sendBeacon) return;
+  if (navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl) return;
+  var tz = '';
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  var data = {
+    path: location.pathname,
+    referrer: document.referrer ? document.referrer.split('?')[0] : '',
+    lang: navigator.language || '',
+    screen: screen.width + 'x' + screen.height,
+    tz: tz
+  };
+  navigator.sendBeacon(meta.content, new Blob([JSON.stringify(data)], { type: 'text/plain' }));
+})();
