@@ -30,7 +30,7 @@ jobs:
           python-version: "3.x"
       - name: Build pages
         run: python3 src/build.py
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
           path: docs
