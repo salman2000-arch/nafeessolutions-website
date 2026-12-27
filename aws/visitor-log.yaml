@@ -11,6 +11,18 @@ Parameters:
     Type: CommaDelimitedList
     Default: "https://nafeessolutions.org,https://www.nafeessolutions.org"
     Description: Website addresses allowed to send visit records.
+  DailyVisitCap:
+    Type: Number
+    Default: 100
+    MinValue: 1
+    Description: Visits saved per day (UTC). Past this, records stop for the day and one alert email is sent.
+  AlertEmail:
+    Type: String
+    Description: Address that receives alert emails. AWS sends it a confirmation link first.
+  MonthlyBudgetUSD:
+    Type: Number
+    Default: 11
+    Description: Monthly AWS spending (whole account) that triggers a budget alert email.
   RetentionDays:
     Type: Number
     Default: 90
@@ -41,6 +53,63 @@ Resources:
       PointInTimeRecoverySpecification:
         PointInTimeRecoveryEnabled: false
 
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: nafeessolutions-alerts
+      DisplayName: NafeesSolution
+
+  AlertEmailSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: !Ref AlertTopic
+      Protocol: email
+      Endpoint: !Ref AlertEmail
+
+  AlertTopicPolicy:
+    Type: AWS::SNS::TopicPolicy
+    Properties:
+      Topics: [!Ref AlertTopic]
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowBudgetAlerts
+            Effect: Allow
+            Principal: { Service: budgets.amazonaws.com }
+            Action: sns:Publish
+            Resource: !Ref AlertTopic
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+
+  MonthlyBudget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: nafeessolutions-monthly-spend
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit:
+          Amount: !Ref MonthlyBudgetUSD
+          Unit: USD
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 100
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: SNS
+              Address: !Ref AlertTopic
+        - Notification:
+            NotificationType: FORECASTED
+            ComparisonOperator: GREATER_THAN
+            Threshold: 100
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: SNS
+              Address: !Ref AlertTopic
+
   LogFunctionRole:
     Type: AWS::IAM::Role
     Properties:
@@ -58,8 +127,11 @@ Resources:
             Version: "2012-10-17"
             Statement:
               - Effect: Allow
-                Action: dynamodb:PutItem
+                Action: [dynamodb:PutItem, dynamodb:UpdateItem]
                 Resource: !GetAtt VisitsTable.Arn
+              - Effect: Allow
+                Action: sns:Publish
+                Resource: !Ref AlertTopic
 
   LogFunctionLogs:
     Type: AWS::Logs::LogGroup
@@ -83,6 +155,8 @@ Resources:
           TABLE: !Ref VisitsTable
           RETENTION_DAYS: !Ref RetentionDays
           ALLOWED_ORIGINS: !Join [",", !Ref AllowedOrigins]
+          DAILY_CAP: !Ref DailyVisitCap
+          ALERT_TOPIC: !Ref AlertTopic
       Code:
         ZipFile: |
           import json, os, time, uuid, ipaddress
@@ -90,6 +164,9 @@ Resources:
           import boto3
 
           TABLE = boto3.resource("dynamodb").Table(os.environ["TABLE"])
+          SNS = boto3.client("sns")
+          TOPIC = os.environ["ALERT_TOPIC"]
+          CAP = int(os.environ.get("DAILY_CAP", "100"))
           DAYS = int(os.environ.get("RETENTION_DAYS", "90"))
           ALLOWED = {o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "").split(",") if o.strip()}
 
@@ -118,8 +195,29 @@ Resources:
                   return {"statusCode": 400}
               http = event.get("requestContext", {}).get("http", {})
               now = datetime.now(timezone.utc)
+              day = now.strftime("%Y-%m-%d")
+              # Daily counter (one item per day, also removed after the retention period).
+              count = int(TABLE.update_item(
+                  Key={"day": "_count", "ts": day},
+                  UpdateExpression="ADD visits :one SET expires_at = :exp",
+                  ExpressionAttributeValues={":one": 1, ":exp": int(time.time()) + DAYS * 86400},
+                  ReturnValues="UPDATED_NEW",
+              )["Attributes"]["visits"])
+              if count > CAP:
+                  if count == CAP + 1:
+                      SNS.publish(
+                          TopicArn=TOPIC,
+                          Subject="Alert from NafeesSolution: visit limit reached",
+                          Message=(f"nafeessolutions.org passed {CAP} visits on {day} (UTC).\n\n"
+                                   f"Latest page: {clip(data.get('path'), 200)}\n"
+                                   f"Latest referrer: {clip(data.get('referrer'), 300) or 'none'}\n"
+                                   f"Latest network: {short_ip(http.get('sourceIp', ''))}\n\n"
+                                   "The site is still online. Visit records are paused until midnight UTC.\n"
+                                   "To take the site offline, set maintenance to true in src/content.json."),
+                      )
+                  return {"statusCode": 204}
               TABLE.put_item(Item={
-                  "day": now.strftime("%Y-%m-%d"),
+                  "day": day,
                   "ts": now.strftime("%H:%M:%S.%f") + "#" + uuid.uuid4().hex[:8],
                   "path": clip(data.get("path"), 200),
                   "referrer": clip(data.get("referrer"), 300),
