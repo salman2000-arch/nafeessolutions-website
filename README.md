@@ -31,9 +31,14 @@ Every push to `main` runs `.github/workflows/deploy.yml`, which builds the site 
 `aws/visitor-log.yaml` is a CloudFormation template that creates:
 - a private DynamoDB table `nafeessolutions-visits` (encrypted, pay per request), where each record deletes itself after 90 days;
 - a small Lambda function with a public address that accepts visit records only from nafeessolutions.org, shortens the IP address (IPv4 to /24, IPv6 to /48) and saves the record. It is capped at 2 concurrent runs to limit cost if flooded.
+- a daily cap (default 100 visits, UTC day): past it, records pause until midnight UTC and one email with "Alert from NafeesSolution" in the subject goes to the alert address (via Amazon SNS; the address must confirm the subscription once);
+- an AWS Budgets alert (default $11 USD a month, whole account) to the same address.
 
 Each record holds: day, time, page, referring page, browser (user agent), language, screen size, time zone and the shortened IP. No cookies. Visitors whose browser sends Do Not Track or Global Privacy Control are not logged.
 
 To switch it on: create the stack in CloudFormation (us-east-1), copy the `EndpointUrl` output into `visit_log_endpoint` in `src/content.json`, and commit. The privacy page gains a paragraph about the log automatically. To switch it off, empty that field.
 
 To read the log: AWS console > DynamoDB > Explore items > `nafeessolutions-visits`.
+
+## Maintenance switch
+Set `"maintenance": true` in `src/content.json` and commit. Within about a minute every page shows a short "We'll be back shortly" notice (text in `maintenance_message`), with no contact forms and no visitor log. Set it back to `false` to restore the site.
