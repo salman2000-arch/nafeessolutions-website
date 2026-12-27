@@ -26,3 +26,14 @@ Every push to `main` runs `.github/workflows/deploy.yml`, which builds the site 
 
 ## Brand files
 `src/assets/img/`: `logo.svg` (full logo), `logo-white.svg` (for dark backgrounds), `logo-mark.svg` (icon only), `favicon.svg`.
+
+## Visitor log (AWS, 90-day purge)
+`aws/visitor-log.yaml` is a CloudFormation template that creates:
+- a private DynamoDB table `nafeessolutions-visits` (encrypted, pay per request), where each record deletes itself after 90 days;
+- a small Lambda function with a public address that accepts visit records only from nafeessolutions.org, shortens the IP address (IPv4 to /24, IPv6 to /48) and saves the record. It is capped at 2 concurrent runs to limit cost if flooded.
+
+Each record holds: day, time, page, referring page, browser (user agent), language, screen size, time zone and the shortened IP. No cookies. Visitors whose browser sends Do Not Track or Global Privacy Control are not logged.
+
+To switch it on: create the stack in CloudFormation (us-east-1), copy the `EndpointUrl` output into `visit_log_endpoint` in `src/content.json`, and commit. The privacy page gains a paragraph about the log automatically. To switch it off, empty that field.
+
+To read the log: AWS console > DynamoDB > Explore items > `nafeessolutions-visits`.
