@@ -21,9 +21,12 @@ WORDS = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Sev
 
 # Strict security policy. GitHub Pages cannot send headers, so it is set as a meta tag.
 # Only this site's own files load; forms may post only to Formspree.
+# Visitor log (aws/visitor-log.yaml). Empty endpoint = logging switched off.
+VISIT_LOG = SITE.get("visit_log_endpoint", "").strip()
+_log_origin = "/".join(VISIT_LOG.split("/")[:3]) if VISIT_LOG else ""
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
-       "font-src 'self'; connect-src https://formspree.io; form-action https://formspree.io; "
-       "base-uri 'self'; object-src 'none'; upgrade-insecure-requests")
+       f"font-src 'self'; connect-src https://formspree.io{(' ' + _log_origin) if _log_origin else ''}; "
+       "form-action https://formspree.io; base-uri 'self'; object-src 'none'; upgrade-insecure-requests")
 e = html.escape
 
 ICONS = {
@@ -104,6 +107,7 @@ def footer(p):
 
 
 def page(p, title, description, current, body):
+    visit_meta = f'\n<meta name="visit-log" content="{e(VISIT_LOG)}">' if VISIT_LOG else ""
     full_title = f"{title} | {SITE['brand']}" if title != SITE["brand"] else title
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -111,7 +115,7 @@ def page(p, title, description, current, body):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
-<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="referrer" content="strict-origin-when-cross-origin">{visit_meta}
 <title>{e(full_title)}</title>
 <meta name="description" content="{e(description)}">
 <meta property="og:title" content="{e(full_title)}">
@@ -386,6 +390,10 @@ def build_contact():
     return page(p, "Contact", f"Contact {SITE['brand']}.", "contact", body)
 
 
+VISIT_NOTE = ("""  <p>To understand how our website is used, we keep a basic record of each page visit: the page viewed, the page you came from, your browser and device type, language, screen size, time zone and a shortened form of your IP address that does not identify your exact connection. These records are stored privately on Amazon Web Services and are deleted automatically after 90 days. We do not use cookies or tracking across other websites. If your browser sends a Do Not Track or Global Privacy Control signal, no record is kept.</p>"""
+              if VISIT_LOG else "")
+
+
 def build_privacy():
     p = ""
     body = f"""<section class="hero page-hero"><div class="container">
@@ -394,6 +402,7 @@ def build_privacy():
 <section class="section"><div class="container narrow">
   <p>{e(SITE["legal_name"])} collects the information you choose to send through our contact forms (such as your name, email, company, phone number and message) only to respond to your inquiry and discuss our services with you.</p>
   <p>We do not sell your information. Form submissions are delivered to us through a third-party form service, which processes them on our behalf. We keep inquiry records only as long as needed for business purposes.</p>
+{VISIT_NOTE}
   <p>You can ask us to access, correct or delete your information at any time by sending a request through our <a href="contact.html">contact page</a>.</p>
 </div></section>"""
     return page(p, "Privacy", "How we handle information sent through this website.", "privacy", body)

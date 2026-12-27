@@ -6,7 +6,8 @@
     "domain": "nafeessolutions.org",
     "location": "Canada · Serving clients across North America",
     "form_endpoint": "https://formspree.io/f/mzegyqvp",
-    "year": "2026"
+    "year": "2026",
+    "visit_log_endpoint": ""
   },
   "services": [
     {
