@@ -1,0 +1,4 @@
+# Built output; GitHub Actions rebuilds it on every push.
+docs/
+__pycache__/
+.DS_Store
