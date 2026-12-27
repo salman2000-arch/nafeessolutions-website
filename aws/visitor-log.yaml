@@ -1,0 +1,167 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Nafees Solutions website visitor log. A small Lambda function receives one
+  record per page view from the website and stores it in a private DynamoDB
+  table. IP addresses are shortened before they are saved, and every record
+  deletes itself after 90 days (DynamoDB TTL). Pay-per-request pricing, so an
+  idle site costs nothing and normal traffic costs cents per month.
+
+Parameters:
+  AllowedOrigins:
+    Type: CommaDelimitedList
+    Default: "https://nafeessolutions.org,https://www.nafeessolutions.org"
+    Description: Website addresses allowed to send visit records.
+  RetentionDays:
+    Type: Number
+    Default: 90
+    MinValue: 1
+    Description: Days to keep each record before it is deleted automatically.
+
+Resources:
+  VisitsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: nafeessolutions-visits
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: day
+          AttributeType: S
+        - AttributeName: ts
+          AttributeType: S
+      KeySchema:
+        - AttributeName: day
+          KeyType: HASH
+        - AttributeName: ts
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
+      SSESpecification:
+        SSEEnabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: false
+
+  LogFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: write-visits-only
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: dynamodb:PutItem
+                Resource: !GetAtt VisitsTable.Arn
+
+  LogFunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${LogFunction}
+      RetentionInDays: 14
+
+  LogFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: nafeessolutions-visit-log
+      Description: Saves one shortened-IP visit record per page view, kept 90 days.
+      Runtime: python3.13
+      Handler: index.handler
+      Timeout: 5
+      MemorySize: 128
+      ReservedConcurrentExecutions: 2   # caps cost if someone floods the endpoint
+      Role: !GetAtt LogFunctionRole.Arn
+      Environment:
+        Variables:
+          TABLE: !Ref VisitsTable
+          RETENTION_DAYS: !Ref RetentionDays
+          ALLOWED_ORIGINS: !Join [",", !Ref AllowedOrigins]
+      Code:
+        ZipFile: |
+          import json, os, time, uuid, ipaddress
+          from datetime import datetime, timezone
+          import boto3
+
+          TABLE = boto3.resource("dynamodb").Table(os.environ["TABLE"])
+          DAYS = int(os.environ.get("RETENTION_DAYS", "90"))
+          ALLOWED = {o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "").split(",") if o.strip()}
+
+          def short_ip(ip):
+              # Keep only the network part: IPv4 /24, IPv6 /48.
+              try:
+                  addr = ipaddress.ip_address(ip)
+              except ValueError:
+                  return ""
+              prefix = 24 if addr.version == 4 else 48
+              return str(ipaddress.ip_network(f"{ip}/{prefix}", strict=False).network_address)
+
+          def clip(value, n):
+              return str(value or "")[:n]
+
+          def handler(event, context):
+              headers = {k.lower(): v for k, v in (event.get("headers") or {}).items()}
+              if headers.get("origin", "") not in ALLOWED:
+                  return {"statusCode": 403}
+              body = event.get("body") or "{}"
+              if len(body) > 2000:
+                  return {"statusCode": 413}
+              try:
+                  data = json.loads(body)
+              except ValueError:
+                  return {"statusCode": 400}
+              http = event.get("requestContext", {}).get("http", {})
+              now = datetime.now(timezone.utc)
+              TABLE.put_item(Item={
+                  "day": now.strftime("%Y-%m-%d"),
+                  "ts": now.strftime("%H:%M:%S.%f") + "#" + uuid.uuid4().hex[:8],
+                  "path": clip(data.get("path"), 200),
+                  "referrer": clip(data.get("referrer"), 300),
+                  "language": clip(data.get("lang"), 20),
+                  "screen": clip(data.get("screen"), 20),
+                  "timezone": clip(data.get("tz"), 50),
+                  "user_agent": clip(http.get("userAgent"), 300),
+                  "ip_network": short_ip(http.get("sourceIp", "")),
+                  "expires_at": int(time.time()) + DAYS * 86400,
+              })
+              return {"statusCode": 204}
+
+  LogFunctionUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !Ref LogFunction
+      AuthType: NONE
+      Cors:
+        AllowOrigins: !Ref AllowedOrigins
+        AllowMethods: [POST]
+        MaxAge: 86400
+
+  LogFunctionUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref LogFunction
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+  LogFunctionInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref LogFunction
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
+Outputs:
+  EndpointUrl:
+    Description: Put this address in src/content.json as visit_log_endpoint.
+    Value: !GetAtt LogFunctionUrl.FunctionUrl
+  TableName:
+    Description: DynamoDB table that holds the visit records (DynamoDB > Explore items).
+    Value: !Ref VisitsTable
