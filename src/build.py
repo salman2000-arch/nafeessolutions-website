@@ -22,7 +22,7 @@ WORDS = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Sev
 # Strict security policy. GitHub Pages cannot send headers, so it is set as a meta tag.
 # Only this site's own files load; forms may post only to Formspree.
 # Visitor log (aws/visitor-log.yaml). Empty endpoint = logging switched off.
-VISIT_LOG = SITE.get("visit_log_endpoint", "").strip()
+VISIT_LOG = "" if SITE.get("maintenance") else SITE.get("visit_log_endpoint", "").strip()
 _log_origin = "/".join(VISIT_LOG.split("/")[:3]) if VISIT_LOG else ""
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
        f"font-src 'self'; connect-src https://formspree.io{(' ' + _log_origin) if _log_origin else ''}; "
@@ -433,6 +433,15 @@ def main():
     }
     for s in SERVICES:
         pages[f"services/{s['slug']}.html"] = build_service(s)
+    # Maintenance switch: set "maintenance": true in content.json to replace
+    # every page with a calm "back shortly" notice (no forms, no visit log).
+    if SITE.get("maintenance"):
+        for path in pages:
+            p = "../" if path.startswith("services/") else ("/" if path == "404.html" else "")
+            body = (f'<section class="hero page-hero"><div class="container">'
+                    f'<h1>We\'ll be back shortly</h1><p class="lead">{e(SITE.get("maintenance_message", ""))}</p>'
+                    f'</div></section>')
+            pages[path] = page(p, "We'll be back shortly", SITE.get("maintenance_message", ""), "", body)
     for path, content in pages.items():
         (OUT / path).write_text(content, encoding="utf-8")
     (OUT / ".nojekyll").write_text("")
