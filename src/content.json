@@ -1,0 +1,330 @@
+{
+  "site": {
+    "brand": "Nafees Solutions",
+    "legal_name": "Nafees Solutions LLC",
+    "tagline": "Practical IT consulting that ships.",
+    "domain": "nafeessolutions.org",
+    "location": "Canada · Serving clients across North America",
+    "form_endpoint": "https://formspree.io/f/YOUR_FORM_ID",
+    "year": "2026"
+  },
+  "services": [
+    {
+      "slug": "cloud-migration",
+      "name": "Cloud Migration & Modernization",
+      "short": "Move to AWS, Azure or Google Cloud with a clear plan, a secure landing zone and costs you can predict.",
+      "icon": "cloud",
+      "intro": "We assess what you run today, pick the right path for each workload, and move it with minimal downtime. You get a secure, well-architected cloud foundation and a team that knows how to run it.",
+      "offerings": [
+        {
+          "name": "Cloud Readiness Assessment",
+          "text": "Inventory of applications and infrastructure, dependency mapping, a migration path per workload (rehost, replatform, refactor) and a business case."
+        },
+        {
+          "name": "Landing Zone Setup",
+          "text": "Multi-account structure, networking, identity, logging and guardrails built to best practice, ready for production on day one."
+        },
+        {
+          "name": "Workload Migration",
+          "text": "Planned waves that move servers, databases and applications with testing, cutover runbooks and rollback plans."
+        },
+        {
+          "name": "Application Modernization",
+          "text": "Containers, serverless and managed databases where they reduce cost and effort, without rewriting what already works."
+        },
+        {
+          "name": "Cloud Cost Optimization",
+          "text": "Right-sizing, reserved capacity, tagging and spend dashboards so every team sees and owns its cloud bill."
+        },
+        {
+          "name": "Managed Cloud Operations",
+          "text": "Monitoring, patching, backups and on-call support after go-live, with monthly health and cost reviews."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "slug": "cybersecurity",
+      "name": "Cybersecurity",
+      "short": "Find and fix your real risks, meet compliance requirements and keep attackers out of your cloud and on-prem systems.",
+      "icon": "shield",
+      "intro": "Security that fits the size of your business. We start with what attackers would actually target, fix the highest risks first, and build the controls and evidence your customers and auditors ask for.",
+      "offerings": [
+        {
+          "name": "Security Assessment & Roadmap",
+          "text": "A review of your people, process and technology against a recognized framework, with a prioritized, costed remediation plan."
+        },
+        {
+          "name": "Vulnerability Management",
+          "text": "Scanning, triage and patch programs for servers, cloud, containers and third-party software, with clear SLAs and reporting."
+        },
+        {
+          "name": "Identity & Access Management",
+          "text": "Single sign-on, multi-factor authentication, least-privilege roles and joiner-mover-leaver processes."
+        },
+        {
+          "name": "Cloud Security Posture",
+          "text": "Configuration reviews and continuous monitoring for AWS, Azure and Google Cloud, with fixes for the findings that matter."
+        },
+        {
+          "name": "Compliance Readiness",
+          "text": "Gap analysis, policies and evidence collection for SOC 2, ISO 27001, PCI DSS, HIPAA and privacy laws such as PIPEDA."
+        },
+        {
+          "name": "Incident Response Planning",
+          "text": "Playbooks, tabletop exercises and backup and recovery testing so your team knows exactly what to do on a bad day."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "slug": "data-analytics",
+      "name": "Business Intelligence & Analytics",
+      "short": "Turn scattered data into trusted dashboards and reports your leaders actually use.",
+      "icon": "chart",
+      "intro": "We connect your systems, clean and model the data once, and deliver dashboards and reports built around the decisions your teams make every week.",
+      "offerings": [
+        {
+          "name": "Data Strategy & KPI Design",
+          "text": "Agree on the metrics that run the business, their definitions and who owns them, before building anything."
+        },
+        {
+          "name": "Data Pipelines & ETL",
+          "text": "Reliable, automated pipelines that pull data from your applications, databases and files into one place."
+        },
+        {
+          "name": "Data Warehouse & Lakehouse",
+          "text": "Modern platforms such as Snowflake, Redshift, BigQuery or Databricks, sized for today and ready to grow."
+        },
+        {
+          "name": "Dashboards & Visualization",
+          "text": "Power BI, Tableau or QuickSight dashboards designed for executives, managers and front-line teams."
+        },
+        {
+          "name": "Reporting Automation",
+          "text": "Replace manual spreadsheets and month-end report building with scheduled, self-service reports."
+        },
+        {
+          "name": "Data Governance & Quality",
+          "text": "Ownership, access rules, data catalogs and quality checks so people trust the numbers they see."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "slug": "ai-solutions",
+      "name": "AI-First Build & Launch",
+      "short": "Go from AI idea to a working, secure product, with measurable value from the first release.",
+      "icon": "spark",
+      "intro": "We help you pick the AI use cases worth doing, build them on your data with the right guardrails, and launch them to real users. Small, fast releases that prove value before you scale.",
+      "offerings": [
+        {
+          "name": "AI Readiness & Use-Case Discovery",
+          "text": "Workshops that find and rank AI opportunities by value, feasibility and risk, ending with a clear first project."
+        },
+        {
+          "name": "AI Assistants & Chatbots",
+          "text": "Customer and employee assistants that answer from your own documents and systems, with sources and human hand-off."
+        },
+        {
+          "name": "Knowledge Search (RAG)",
+          "text": "Secure search across your policies, contracts, tickets and wikis using retrieval-augmented generation."
+        },
+        {
+          "name": "AI Agents & Automation",
+          "text": "Agents that complete multi-step tasks across your tools, such as triaging requests, drafting documents or updating records."
+        },
+        {
+          "name": "AI Product Build & Launch",
+          "text": "Full product delivery: design, build, testing, launch and adoption for AI-first applications and features."
+        },
+        {
+          "name": "Responsible AI & Governance",
+          "text": "Policies, evaluation, monitoring and privacy controls so your AI stays accurate, safe and compliant."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "slug": "crm",
+      "name": "CRM & Customer Platforms",
+      "short": "Select, implement and connect the CRM that fits how you sell and serve customers.",
+      "icon": "users",
+      "intro": "Whether you are choosing your first CRM or fixing one nobody uses, we configure it around your sales and service process, connect it to your other systems and get your team using it.",
+      "offerings": [
+        {
+          "name": "CRM Selection",
+          "text": "Requirements, vendor comparison and a recommendation across Salesforce, Microsoft Dynamics 365, HubSpot and Zoho."
+        },
+        {
+          "name": "CRM Implementation",
+          "text": "Setup of pipelines, accounts, cases, automation and reporting, configured to your process instead of the other way round."
+        },
+        {
+          "name": "Data Migration",
+          "text": "Clean, de-duplicate and move contacts, deals and history from spreadsheets or a legacy CRM."
+        },
+        {
+          "name": "Integrations",
+          "text": "Connect your CRM to email, marketing, ERP, billing and support tools so data flows without re-typing."
+        },
+        {
+          "name": "Customization & Automation",
+          "text": "Custom objects, approval flows, lead routing and notifications that remove manual work."
+        },
+        {
+          "name": "Adoption & Training",
+          "text": "Role-based training, admin hand-over and usage dashboards so the investment pays off."
+        }
+      ],
+      "enabled": false
+    },
+    {
+      "slug": "workflow-automation",
+      "name": "BPM & Workflow Automation",
+      "short": "Map, simplify and automate the processes that slow your teams down.",
+      "icon": "flow",
+      "intro": "We find where work gets stuck, redesign the process, and automate the repetitive steps with the tools you already own wherever possible.",
+      "offerings": [
+        {
+          "name": "Process Discovery & Mapping",
+          "text": "Interviews and data to map how work really flows today, where it waits and what it costs."
+        },
+        {
+          "name": "Process Redesign",
+          "text": "Simpler future-state processes with clear owners, hand-offs and service levels."
+        },
+        {
+          "name": "Workflow Automation",
+          "text": "Automated approvals, requests and notifications on Power Automate, ServiceNow, Jira or similar platforms."
+        },
+        {
+          "name": "Robotic Process Automation (RPA)",
+          "text": "Software robots for high-volume, rules-based tasks across legacy systems without APIs."
+        },
+        {
+          "name": "Document & Forms Automation",
+          "text": "Digital forms, e-signatures and intelligent document processing to replace paper and email chains."
+        },
+        {
+          "name": "System Integration",
+          "text": "Connect applications with APIs and integration platforms so data moves automatically and accurately."
+        }
+      ],
+      "enabled": false
+    },
+    {
+      "slug": "infrastructure",
+      "name": "On-Prem & Hybrid Infrastructure",
+      "short": "Keep the systems that belong on-premises fast, secure and well run, and connect them cleanly to the cloud.",
+      "icon": "server",
+      "intro": "Not everything belongs in the cloud. We design, upgrade and support on-premises and hybrid environments that are reliable, secure and simple to operate.",
+      "offerings": [
+        {
+          "name": "Infrastructure Assessment",
+          "text": "Health check of servers, storage, network and licensing with a refresh and consolidation plan."
+        },
+        {
+          "name": "Virtualization",
+          "text": "Design, upgrade or migration of VMware, Hyper-V and Nutanix environments."
+        },
+        {
+          "name": "Hybrid Cloud Connectivity",
+          "text": "Secure, high-performance links and shared identity between your data center and the cloud."
+        },
+        {
+          "name": "Network Design & Upgrade",
+          "text": "Modern LAN, WAN, Wi-Fi and firewall design for offices and data centers."
+        },
+        {
+          "name": "Backup & Disaster Recovery",
+          "text": "Backup, replication and tested recovery plans that meet your recovery time and data-loss targets."
+        },
+        {
+          "name": "Managed Infrastructure Support",
+          "text": "Monitoring, patching and help-desk escalation for your servers and network."
+        }
+      ],
+      "enabled": false
+    }
+  ],
+  "talent": {
+    "slug": "talent",
+    "name": "IT Talent & Resource Solutions",
+    "short": "Skilled IT professionals for your projects, when you need them, for as long as you need them.",
+    "icon": "people",
+    "intro": "Our talent practice gives you vetted cloud, data, security and software professionals without the cost and delay of a long hiring process. Use them to fill a gap, scale a project team or take on a full delivery. They can work remotely, on your site or in a hybrid model, and we handle the engagement, onboarding and administration for you.",
+    "offerings": [
+      {
+        "name": "Contract Staffing",
+        "text": "Experienced consultants for fixed-term projects, from a few weeks to multi-year programs."
+      },
+      {
+        "name": "Staff Augmentation",
+        "text": "Add individual specialists to your existing team to speed up delivery without permanent headcount."
+      },
+      {
+        "name": "Dedicated Project Teams",
+        "text": "A ready-to-run team with a lead, engineers and analysts, accountable for agreed outcomes."
+      },
+      {
+        "name": "Remote & Nearshore Delivery",
+        "text": "Professionals in compatible time zones who work as part of your team, with flexible engagement terms."
+      },
+      {
+        "name": "Contract-to-Hire",
+        "text": "Try before you hire: start on contract, then convert great people to your own payroll."
+      },
+      {
+        "name": "Permanent Placement",
+        "text": "Targeted search for hard-to-fill technology roles, screened for skills and fit."
+      }
+    ],
+    "roles": [
+      "Cloud & DevOps Engineers",
+      "Security Analysts & Engineers",
+      "Data Engineers & BI Developers",
+      "AI / ML Engineers",
+      "CRM Developers & Admins",
+      "Software Developers",
+      "Business & Systems Analysts",
+      "Project & Program Managers"
+    ]
+  },
+  "values": {
+    "title": "The NAFEES way",
+    "lead": "Six promises behind every engagement, one for each letter of our name.",
+    "items": [
+      {
+        "letter": "N",
+        "name": "Newest technology, proven in practice",
+        "text": "Modern cloud, data and AI tools, chosen only when they are mature enough to rely on."
+      },
+      {
+        "letter": "A",
+        "name": "Availability, assured",
+        "text": "A named lead who answers within one business day and is there for every go-live."
+      },
+      {
+        "letter": "F",
+        "name": "Finesse in every detail",
+        "text": "Clean designs, clear documentation and hand-overs your team can run with."
+      },
+      {
+        "letter": "E",
+        "name": "Essentials first",
+        "text": "We secure and stabilize what your business depends on before anything else."
+      },
+      {
+        "letter": "E",
+        "name": "Extras that earn their place",
+        "text": "Enhancements come next, and only where they add measurable value."
+      },
+      {
+        "letter": "S",
+        "name": "Stable, long-term partnership",
+        "text": "Solutions built to last, and a team that stays with you after launch."
+      }
+    ]
+  }
+}
